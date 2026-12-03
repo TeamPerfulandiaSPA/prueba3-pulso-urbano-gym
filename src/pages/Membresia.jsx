@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, Card, Col, Form, Row, Spinner, Table } from 'react-bootstrap';
-import { planService } from '../api/entidadService';
+import { planesService } from '../api/entidadService';
 import AlertaError from '../components/AlertaError';
 
 const FORMULARIO_VACIO = { nombre: '', precioMensual: '', clasesSemanalesMax: '' };
@@ -15,7 +15,7 @@ export default function Membresia() {
     try {
       setCargando(true);
       setError('');
-      const data = await planService.listar();
+      const data = await planesService.listar();
       setPlanes(data);
     } catch (err) {
       setError(err.message);
@@ -43,7 +43,7 @@ export default function Membresia() {
         clasesSemanalesMax:
           formulario.clasesSemanalesMax === '' ? null : Number(formulario.clasesSemanalesMax),
       };
-      await planService.crear(payload);
+      await planesService.crear(payload);
       setFormulario(FORMULARIO_VACIO);
       await cargarPlanes();
     } catch (err) {
@@ -54,7 +54,7 @@ export default function Membresia() {
   const handleEliminar = async (id) => {
     try {
       setError('');
-      await planService.eliminar(id);
+      await planesService.eliminar(id);
       await cargarPlanes();
     } catch (err) {
       setError(err.message);
