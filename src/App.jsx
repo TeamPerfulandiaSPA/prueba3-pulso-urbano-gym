@@ -12,6 +12,9 @@ export default function App() {
         <Routes>
           <Route path="/" element={<InicioPage />} />
           <Route path="/sucursales" element={<CrudEntidadPage />} />
+          <Route path="/membresia" element={<CrudEntidadPage />} />
+          <Route path="/socios" element={<CrudEntidadPage />} />
+          <Route path="/clases" element={<CrudEntidadPage />} />
         </Routes>
       </Container>
     </BrowserRouter>

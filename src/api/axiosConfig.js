@@ -4,7 +4,7 @@ import axios from 'axios';
 // 8081 -> Nómada Austral
 // 8082 -> AndesDrive
 // 8083 -> Pulso Urbano Gym
-const PUERTO_BACKEND = 8082;
+const PUERTO_BACKEND = 8083;
 
 const apiClient = axios.create({
   baseURL: `http://localhost:${PUERTO_BACKEND}/api/v1`,
