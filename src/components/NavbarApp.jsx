@@ -24,7 +24,7 @@ export default function NavbarApp({ titulo = 'Sistema Fullstack' }) {
               Socios
             </Nav.Link>
             <Nav.Link as={NavLink} to="/clases">
-              Clases
+              Reservas
             </Nav.Link>
           </Nav>
         </Navbar.Collapse>
