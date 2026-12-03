@@ -27,8 +27,30 @@ export const sucursalService = crearServicioCrud('sucursales');
 
 export const planesService = crearServicioCrud('planes');
 
-export const sociosService = crearServicioCrud('socios');
+export const sociosService = {
+    ...crearServicioCrud('socios'),
+
+    cambiarEstado: async (id, valor) => {
+        const { data } = await apiClient.patch(
+            `/socios/${id}/estado`,
+            null,
+            { params: { valor } }
+        );
+
+        return data;
+    },
+};
 
 export const clasesService = crearServicioCrud('clases');
 
-export const reservasService = crearServicioCrud('reservas');
+export const reservasService = {
+    ...crearServicioCrud('reservas'),
+
+    cancelar: async (id) => {
+        const { data } = await apiClient.patch(
+            `/reservas/${id}/cancelar`
+        );
+
+        return data;
+    },
+};
