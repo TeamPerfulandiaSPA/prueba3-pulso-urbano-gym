@@ -1,7 +1,6 @@
 import { Container } from 'react-bootstrap';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import NavbarApp from './components/NavbarApp';
-import CrudEntidadPage from './pages/CrudEntidadPage';
+import NavbarApp from './components/NavbarApp';import CrudEntidadPage from './pages/CrudEntidadPage';
 import InicioPage from './pages/InicioPage';
 import SucursalesPage from './pages/SucursalesPage';
 import Membresia from './pages/Membresia';
