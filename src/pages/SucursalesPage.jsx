@@ -128,7 +128,7 @@ export default function SucursalesPage() {
                   <tbody>
                     {sucursales.length === 0 ? (
                       <tr>
-                        <td colSpan="4" className="text-center text-muted">
+                        <td colSpan="5" className="text-center text-muted">
                           No hay sucursales registradas.
                         </td>
                       </tr>
