@@ -1,17 +1,18 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { claseService, reservaService, socioService } from '../api/entidadService';
-import Reservas from '../pages/Reservas';
+import { clasesService, reservasService, sociosService } from '../api/entidadService';
+import Reservas from '../pages/Clases'; // la página de reservas (CU-04) se llama Clases.jsx
 
+// CU-04: Reservas -> /api/v1/reservas + PATCH /reservas/{id}/cancelar
 vi.mock('../api/entidadService', () => ({
-  reservaService: {
+  reservasService: {
     listar: vi.fn(),
     crear: vi.fn(),
     cancelar: vi.fn(),
   },
-  socioService: { listar: vi.fn() },
-  claseService: { listar: vi.fn(), listarDisponibles: vi.fn() },
+  sociosService: { listar: vi.fn() },
+  clasesService: { listar: vi.fn(), listarDisponibles: vi.fn() },
 }));
 
 const camila = { id: 1, nombreCompleto: 'Camila Valdés', estadoMembresia: 'ACTIVO' };
@@ -25,13 +26,13 @@ const reservaInicial = {
 describe('CU-04 Reservas de Clases', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    socioService.listar.mockResolvedValue([camila, felipe]);
-    claseService.listar.mockResolvedValue([spinning, funcional]);
-    claseService.listarDisponibles.mockResolvedValue([spinning, funcional]);
+    sociosService.listar.mockResolvedValue([camila, felipe]);
+    clasesService.listar.mockResolvedValue([spinning, funcional]);
+    clasesService.listarDisponibles.mockResolvedValue([spinning, funcional]);
   });
 
   it('lista las reservas con su estado', async () => {
-    reservaService.listar.mockResolvedValueOnce([reservaInicial]);
+    reservasService.listar.mockResolvedValueOnce([reservaInicial]);
 
     render(<Reservas />);
 
@@ -41,8 +42,8 @@ describe('CU-04 Reservas de Clases', () => {
 
   it('crea la reserva con socio y claseGrupal anidados y recarga los datos', async () => {
     const user = userEvent.setup();
-    reservaService.listar.mockResolvedValue([]);
-    reservaService.crear.mockResolvedValueOnce({
+    reservasService.listar.mockResolvedValue([]);
+    reservasService.crear.mockResolvedValueOnce({
       id: 2, estado: 'CONFIRMADA', socio: camila, claseGrupal: { ...funcional, cuposDisponibles: 9 },
     });
 
@@ -54,20 +55,21 @@ describe('CU-04 Reservas de Clases', () => {
     await user.click(screen.getByRole('button', { name: /reservar/i }));
 
     await waitFor(() => {
-      expect(reservaService.crear).toHaveBeenCalledWith(
+      expect(reservasService.crear).toHaveBeenCalledWith(
         expect.objectContaining({
           socio: { id: 1 },
           claseGrupal: { id: 2 }, // el backend usa "claseGrupal", no "clase"
         })
       );
     });
-    await waitFor(() => expect(reservaService.listar).toHaveBeenCalledTimes(2));
+    // Tras reservar se vuelve a consultar: así se ve el cupo descontado al instante
+    await waitFor(() => expect(reservasService.listar).toHaveBeenCalledTimes(2));
   });
 
   it('muestra la alerta 400 si el socio está SUSPENDIDO', async () => {
     const user = userEvent.setup();
-    reservaService.listar.mockResolvedValue([]);
-    reservaService.crear.mockRejectedValueOnce(
+    reservasService.listar.mockResolvedValue([]);
+    reservasService.crear.mockRejectedValueOnce(
       new Error('El socio Felipe Contreras tiene su membresía SUSPENDIDA y no puede reservar clases.')
     );
 
@@ -83,8 +85,8 @@ describe('CU-04 Reservas de Clases', () => {
 
   it('muestra la alerta 400 si la clase no tiene cupos', async () => {
     const user = userEvent.setup();
-    reservaService.listar.mockResolvedValue([]);
-    reservaService.crear.mockRejectedValueOnce(
+    reservasService.listar.mockResolvedValue([]);
+    reservasService.crear.mockRejectedValueOnce(
       new Error('No quedan cupos disponibles para la clase de CrossFit Intenso (Miércoles 20:00 hrs).')
     );
 
@@ -100,16 +102,16 @@ describe('CU-04 Reservas de Clases', () => {
 
   it('cancela una reserva con PATCH', async () => {
     const user = userEvent.setup();
-    reservaService.listar
+    reservasService.listar
       .mockResolvedValueOnce([reservaInicial])
       .mockResolvedValue([{ ...reservaInicial, estado: 'CANCELADA' }]);
-    reservaService.cancelar.mockResolvedValueOnce({ ...reservaInicial, estado: 'CANCELADA' });
+    reservasService.cancelar.mockResolvedValueOnce({ ...reservaInicial, estado: 'CANCELADA' });
 
     render(<Reservas />);
     await screen.findByText('CONFIRMADA');
     await user.click(screen.getByRole('button', { name: /cancelar/i }));
 
-    await waitFor(() => expect(reservaService.cancelar).toHaveBeenCalledWith(1));
+    await waitFor(() => expect(reservasService.cancelar).toHaveBeenCalledWith(1));
     expect(await screen.findByText('CANCELADA')).toBeInTheDocument();
   });
 });

@@ -1,16 +1,17 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { planService, socioService } from '../api/entidadService';
+import { planesService, sociosService } from '../api/entidadService';
 import Socios from '../pages/Socios';
 
+// CU-03: Socios -> /api/v1/socios + PATCH /socios/{id}/estado?valor=
 vi.mock('../api/entidadService', () => ({
-  socioService: {
+  sociosService: {
     listar: vi.fn(),
     crear: vi.fn(),
     cambiarEstado: vi.fn(),
   },
-  planService: {
+  planesService: {
     listar: vi.fn(),
   },
 }));
@@ -27,23 +28,24 @@ const felipe = {
 describe('CU-03 Gestión de Socios', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    planService.listar.mockResolvedValue(planes);
+    planesService.listar.mockResolvedValue(planes);
   });
 
   it('lista socios con su estado y llena el <Form.Select> con los planes', async () => {
-    socioService.listar.mockResolvedValueOnce([felipe]);
+    sociosService.listar.mockResolvedValueOnce([felipe]);
 
     render(<Socios />);
 
     expect(await screen.findByText('Felipe Contreras')).toBeInTheDocument();
     expect(screen.getAllByText('SUSPENDIDO').length).toBeGreaterThan(0);
+    // Las opciones del select salen de planesService.listar()
     expect(await screen.findByRole('option', { name: /Plan Full Energía/ })).toBeInTheDocument();
   });
 
   it('envía el plan como objeto anidado { id } al inscribir un socio', async () => {
     const user = userEvent.setup();
-    socioService.listar.mockResolvedValue([]);
-    socioService.crear.mockResolvedValueOnce({ id: 3, nombreCompleto: 'Valentina Rojas', estadoMembresia: 'ACTIVO' });
+    sociosService.listar.mockResolvedValue([]);
+    sociosService.crear.mockResolvedValueOnce({ id: 3, nombreCompleto: 'Valentina Rojas', estadoMembresia: 'ACTIVO' });
 
     render(<Socios />);
     await screen.findByRole('option', { name: /Plan Full Energía/ });
@@ -55,7 +57,7 @@ describe('CU-03 Gestión de Socios', () => {
     await user.click(screen.getByRole('button', { name: /inscribir|guardar|registrar/i }));
 
     await waitFor(() => {
-      expect(socioService.crear).toHaveBeenCalledWith(
+      expect(sociosService.crear).toHaveBeenCalledWith(
         expect.objectContaining({
           nombreCompleto: 'Valentina Rojas',
           rut: '20.123.456-7',
@@ -68,17 +70,17 @@ describe('CU-03 Gestión de Socios', () => {
 
   it('cambia el estado con PATCH: un socio SUSPENDIDO pasa a ACTIVO', async () => {
     const user = userEvent.setup();
-    socioService.listar
+    sociosService.listar
       .mockResolvedValueOnce([felipe])
       .mockResolvedValue([{ ...felipe, estadoMembresia: 'ACTIVO' }]);
-    socioService.cambiarEstado.mockResolvedValueOnce({ ...felipe, estadoMembresia: 'ACTIVO' });
+    sociosService.cambiarEstado.mockResolvedValueOnce({ ...felipe, estadoMembresia: 'ACTIVO' });
 
     render(<Socios />);
     await screen.findByText('Felipe Contreras');
     await user.click(screen.getByRole('button', { name: /activar/i }));
 
     await waitFor(() => {
-      expect(socioService.cambiarEstado).toHaveBeenCalledWith(2, 'ACTIVO');
+      expect(sociosService.cambiarEstado).toHaveBeenCalledWith(2, 'ACTIVO');
     });
   });
 });

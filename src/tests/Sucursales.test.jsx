@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sucursalService } from '../api/entidadService';
 import SucursalesPage from '../pages/SucursalesPage';
 
+// vi.mock reemplaza el módulo real de servicios por funciones falsas:
+// la página no llama al backend y en cada prueba decidimos qué "responde".
 vi.mock('../api/entidadService', () => ({
   sucursalService: {
     listar: vi.fn(),
@@ -29,7 +31,9 @@ describe('CU-01 Gestión de Sucursales', () => {
 
     render(<SucursalesPage />);
 
+    // Mientras carga se ve el Spinner (role="status")
     expect(screen.getByRole('status')).toBeInTheDocument();
+    // Cuando la promesa se resuelve, aparecen los datos en la tabla
     expect(await screen.findByText('Pulso Urbano Providencia')).toBeInTheDocument();
     expect(screen.getByText('Av. Nueva Providencia 2150')).toBeInTheDocument();
   });
@@ -63,6 +67,7 @@ describe('CU-01 Gestión de Sucursales', () => {
         direccion: 'Av. Pajaritos 1200',
       });
     });
+    // Después de crear, la página vuelve a llamar a listar() y muestra la nueva sede
     expect(await screen.findByText('Av. Pajaritos 1200')).toBeInTheDocument();
     expect(sucursalService.listar).toHaveBeenCalledTimes(2);
   });
@@ -82,6 +87,7 @@ describe('CU-01 Gestión de Sucursales', () => {
   it('muestra la alerta de error cuando el backend responde 400', async () => {
     const user = userEvent.setup();
     sucursalService.listar.mockResolvedValueOnce([]);
+    // mockRejectedValueOnce simula el error que entrega el interceptor de axiosConfig
     sucursalService.crear.mockRejectedValueOnce(
       new Error('nombre: El nombre de la sede es obligatorio')
     );
