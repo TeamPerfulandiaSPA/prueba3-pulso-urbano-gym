@@ -4,6 +4,7 @@ import NavbarApp from './components/NavbarApp';
 import CrudEntidadPage from './pages/CrudEntidadPage';
 import InicioPage from './pages/InicioPage';
 import SucursalesPage from './pages/SucursalesPage';
+import Membresia from './pages/Membresia';
 
 export default function App() {
   return (
@@ -13,7 +14,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<InicioPage />} />
           <Route path="/sucursales" element={<SucursalesPage />} />
-          <Route path="/membresia" element={<CrudEntidadPage />} />
+          <Route path="/membresia" element={<Membresia />} />
           <Route path="/socios" element={<CrudEntidadPage />} />
           <Route path="/clases" element={<CrudEntidadPage />} />
         </Routes>
